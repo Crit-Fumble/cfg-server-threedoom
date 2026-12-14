@@ -1,0 +1,108 @@
+/* The lobby over the game's page, and the co-op status line. System fonts only: the page asks no other site for anything. */
+
+#cfg-lobby {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 1.5rem;
+  overflow: auto;
+  background: #111;
+  color: #eee;
+  font: 16px/1.5 system-ui, sans-serif;
+  text-align: center;
+}
+
+#cfg-lobby[hidden],
+#cfg-lobby [hidden],
+#cfg-net-status[hidden] {
+  display: none;
+}
+
+#cfg-lobby h1 {
+  margin: 0;
+  font-size: 2rem;
+}
+
+#cfg-lobby p {
+  margin: 0;
+}
+
+#cfg-lobby ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#cfg-lobby form {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 0.5rem 1rem;
+  align-items: center;
+}
+
+#cfg-lobby label {
+  text-align: right;
+}
+
+#cfg-lobby select,
+#cfg-lobby button {
+  font: inherit;
+}
+
+#cfg-lobby select {
+  padding: 0.25rem;
+}
+
+#cfg-lobby button {
+  grid-column: 1 / -1;
+  padding: 0.5rem 1.25rem;
+  border: 0;
+  border-radius: 4px;
+  background: #b22;
+  color: #fff;
+  cursor: pointer;
+}
+
+#cfg-lobby button:disabled {
+  background: #555;
+  cursor: default;
+}
+
+#cfg-lobby select:focus-visible,
+#cfg-lobby button:focus-visible,
+#cfg-lobby a:focus-visible {
+  outline: 3px solid #fc6;
+  outline-offset: 2px;
+}
+
+#cfg-lobby a {
+  color: #9cf;
+}
+
+.cfg-lobby-note {
+  max-width: 36rem;
+  color: #bbb;
+  font-size: 0.9rem;
+}
+
+#cfg-net-status {
+  position: fixed;
+  left: 50%;
+  bottom: 1rem;
+  z-index: 10;
+  max-width: 90vw;
+  transform: translateX(-50%);
+  padding: 0.5rem 1rem;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.85);
+  color: #fff;
+  font: 15px/1.4 system-ui, sans-serif;
+  text-align: center;
+  pointer-events: none;
+}

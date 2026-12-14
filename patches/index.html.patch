@@ -1,0 +1,42 @@
+diff --git a/index.html b/index.html
+index 251dcb1..98f6b7c 100644
+--- a/index.html
++++ b/index.html
+@@ -1,19 +1,24 @@
+ <!DOCTYPE html>
++<!--
++  Changed by Crit-Fumble Gaming LLC on 2026-12-14: three.js comes from this server instead of a CDN, and the import map
++  drops its unused three/addons entry; the page opens with the co-op lobby (cfg/lobby.js), which starts the game; the
++  title names the project. three-doom is free software under the GNU GPL v2: see /COPYING and /credits.html.
++-->
+ <html lang="en">
+ <head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+-<title>Three.js Doom</title>
++<title>three-doom</title>
+ <style>
+   html, body { margin: 0; padding: 0; background: #000; color: #fff; font-family: monospace; overflow: hidden; touch-action: none; }
+   #container { position: fixed; inset: 0; }
+   #overlay { position: fixed; inset: 0; pointer-events: none; }
+ </style>
++<link rel="stylesheet" href="./cfg/lobby.css">
+ <script type="importmap">
+ {
+   "imports": {
+-    "three": "https://cdn.jsdelivr.net/npm/three@0.184.0/build/three.module.js",
+-    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.184.0/examples/jsm/"
++    "three": "./vendor/three/three.module.js"
+   }
+ }
+ </script>
+@@ -21,6 +26,8 @@
+ <body>
+ <div id="container"></div>
+ <canvas id="overlay"></canvas>
+-<script type="module" src="./src/i_main.js"></script>
++<main id="cfg-lobby" aria-labelledby="cfg-lobby-title"></main>
++<div id="cfg-net-status" role="status" aria-live="polite" hidden></div>
++<script type="module" src="./cfg/lobby.js"></script>
+ </body>
+ </html>

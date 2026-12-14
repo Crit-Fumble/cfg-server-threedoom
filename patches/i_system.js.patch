@@ -1,0 +1,30 @@
+diff --git a/src/i_system.js b/src/i_system.js
+index 8997370..b37dce3 100644
+--- a/src/i_system.js
++++ b/src/i_system.js
+@@ -1,10 +1,13 @@
+ // Ported from: linuxdoom-1.10/i_system.c, i_system.h
+ // System-specific interface for the browser.
++// Changed by Crit-Fumble Gaming LLC on 2026-12-14: D_QuitNetGame is d_net.js's, which tells the relay this machine
++// has left the game.
+ 
+ import { TICRATE } from './doomdef.js';
+ import { M_SaveDefaults, M_StopDefaultsPersistence } from './m_misc.js';
+ import { I_ShutdownMusic, I_ShutdownSound } from './i_sound.js';
+ import { I_RunQuitSequence } from './i_shutdown.js';
++import { D_QuitNetGame } from './d_net.js';
+ 
+ // Doom uses a 35Hz tic clock derived from real-time. In the browser we anchor
+ // at I_Init() and report ticks based on performance.now().
+@@ -67,11 +70,6 @@ function I_ShutdownRegisteredGraphics() {
+   });
+ }
+ 
+-// The browser port has no live network transport. This is the single-player
+-// no-op equivalent of d_net.c:D_QuitNetGame, retained as an explicit stage so
+-// a future transport cannot accidentally be shut down out of order.
+-function D_QuitNetGame() {}
+-
+ function I_SaveDefaultsAndStopPersistence() {
+   try {
+     M_SaveDefaults();

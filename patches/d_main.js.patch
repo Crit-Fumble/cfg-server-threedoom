@@ -1,0 +1,104 @@
+diff --git a/src/d_main.js b/src/d_main.js
+index 44c5e76..00ebf09 100644
+--- a/src/d_main.js
++++ b/src/d_main.js
+@@ -1,5 +1,8 @@
+ // Ported from: linuxdoom-1.10/d_main.c
+ // DOOM main program (D_DoomMain) and game loop (D_DoomLoop).
++//
++// Changed by Crit-Fumble Gaming LLC on 2026-12-14: D_DoomMain sets a co-op game up through d_net.js, whose loop runs
++// in lockstep with the other players' machines, and a hidden tab runs its share of that game from i_net.js's packets.
+ 
+ import { I_Init, I_GetTime, I_Error } from './i_system.js';
+ import {
+@@ -57,6 +60,8 @@ import {
+   D_VisibilityFrameState,
+ } from './d_timing.js';
+ import { D_DoomRafLoop } from './d_loop.js';
++import { D_CheckNetGame, D_NetActive, D_NetStageTiccmds, D_NetUpdate } from './d_net.js';
++import { I_NetSetBackgroundDriver } from './i_net.js';
+ import { D_PausePatchPosition, D_ShouldStartWipe } from './d_display_logic.js';
+ import { R_CalculateCanvasView, R_GetViewSize } from './r_view.js';
+ import { R_DrawViewBorder } from './r_border.js';
+@@ -531,7 +536,8 @@ async function D_DoomLoop() {
+     D_ClearLoopReferences();
+     return;
+   }
+-  function frame(now) {
++  // `background`: run from i_net.js while the tab is hidden, which gets no animation frames. Nothing is drawn.
++  function frame(now, background = false) {
+     if (D_DoomRafLoop.active(loopToken) !== true) return;
+     if (_lastTime === 0) _lastTime = now;
+     const dt = (now - _lastTime) / 1000;
+@@ -541,19 +547,23 @@ async function D_DoomLoop() {
+     // freeze the whole tic pipeline while it is active.  _lastTime still moves
+     // forward and the helper retains only the sub-tic wall-clock phase, rather
+     // than replaying whole wipe tics as a post-wipe catch-up burst.
+-    const wipeActive = _fwipeActive !== null && _fwipeActive() === true;
+-    const visibilityState = _visibilitySuspension?.frameState() ??
+-      D_VisibilityFrameState.active;
++    const wipeActive = background === false && _fwipeActive !== null && _fwipeActive() === true;
++    const visibilityState = background === true ? D_VisibilityFrameState.active :
++      (_visibilitySuspension?.frameState() ?? D_VisibilityFrameState.active);
+     const clock = D_AdvanceSimulationClock(_ticAccum, dt, wipeActive,
+       doomstat.singletics, visibilityState);
+     _ticAccum = clock.remainder;
+     let dueTics = clock.due;
++    // d_net.c:TryRunTics — in co-op, the due tics are this machine's commands to build and send, and the tics to run
++    // are those every player's commands have arrived for.
++    const netgameLoop = D_NetActive();
++    if (netgameLoop === true) dueTics = D_NetUpdate(dueTics, (target) => D_KeyboardInput.buildCmd(target));
+     while (dueTics-- > 0) {
+       // d_main.c:378-379 — sample the complete local command before
+       // D_DoAdvanceDemo, M_Ticker, and G_Ticker.  This also runs during demo
+       // playback: G_Ticker copies the live netcmd first and only then replaces
+       // it with G_ReadDemoTiccmd, so mouse axes and double-click state advance.
+-      D_KeyboardInput.buildCmd(_localCommandPlayer);
++      if (netgameLoop === false) D_KeyboardInput.buildCmd(_localCommandPlayer);
+ 
+       // d_main.c:380-383 order — D_DoAdvanceDemo runs BEFORE G_Ticker so cases
+       // 1/3/5 (G_DeferedPlayDemo) queue gameaction=ga_playdemo and G_Ticker
+@@ -572,13 +582,15 @@ async function D_DoomLoop() {
+       // resets consoleplayer to zero. In the single-node browser, remote base
+       // netcmds are neutral; the captured local slot receives the live cmd.
+       const commandConsoleplayer = consoleplayer;
+-      const commandPlayers = G_StagePlayerTiccmds(
+-        players,
+-        doomstat.playeringame,
+-        commandConsoleplayer,
+-        _localCommandPlayer.cmd,
+-        doomstat.demoplayback,
+-      );
++      const commandPlayers = netgameLoop === true
++        ? D_NetStageTiccmds(players, doomstat.playeringame)
++        : G_StagePlayerTiccmds(
++          players,
++          doomstat.playeringame,
++          commandConsoleplayer,
++          _localCommandPlayer.cmd,
++          doomstat.demoplayback,
++        );
+       if (commandPlayers !== null) {
+         if (doomstat.demoplayback && _gReadDemoCmd !== null) {
+           G_ReadDemoTiccmds(commandPlayers, _gReadDemoCmd);
+@@ -643,9 +655,11 @@ async function D_DoomLoop() {
+       doomstat.set_gametic(doomstat.gametic + 1);
+     }
+     if (D_DoomRafLoop.active(loopToken) !== true) return;
++    if (background === true) return;
+     D_Display();
+     D_DoomRafLoop.schedule(loopToken, frame);
+   }
++  I_NetSetBackgroundDriver((now) => frame(now, true));
+   D_DoomRafLoop.schedule(loopToken, frame);
+ }
+ 
+@@ -687,6 +701,8 @@ export async function D_DoomMain() {
+   // chosen commercial IWAD is named doom2f.wad. Publish English explicitly
+   // for every other boot so a repeated embedded startup cannot retain it.
+   doomstat.set_language(D_IwadLanguage(iwad.name, detectedMode));
++  // d_main.c calls D_CheckNetGame before it starts a game: in co-op it sets netgame, the players and consoleplayer.
++  D_CheckNetGame();
+   const startupPlan = D_StartupArgumentPlan(myargv, detectedMode);
+   set_startskill(startupPlan.skill);
+   set_startepisode(startupPlan.episode);

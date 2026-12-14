@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>three-doom: credits and licenses</title>
+<style>
+  body { max-width: 42rem; margin: 2rem auto; padding: 0 1rem; background: #fff; color: #111; font: 16px/1.5 system-ui, sans-serif; }
+  a { color: #05a; }
+  code { font-size: 0.95em; }
+</style>
+</head>
+<body>
+<h1>Credits and licenses</h1>
+
+<h2>The game</h2>
+<p>This server runs <a href="https://github.com/mrdoob/three-doom">three-doom</a>, a three.js port of the linuxdoom-1.10
+source code, by <a href="https://github.com/mrdoob">mrdoob</a> and its contributors. Its code is free software under the
+<a href="./COPYING">GNU General Public License, version 2</a>. The engine source it ports is id Software's
+linuxdoom-1.10, released under the same license.</p>
+<p>Crit-Fumble Gaming LLC changed it to play co-op over this server. Each changed file says so at its top, with the
+date:</p>
+<ul>
+  <li><code>index.html</code> loads three.js from this server and opens with the co-op lobby;</li>
+  <li><code>src/i_net.js</code>, a single-player stub upstream, carries the game over this server's WebSocket;</li>
+  <li><code>src/d_net.js</code> is new: it runs a co-op game in lockstep, the part linuxdoom-1.10's <code>d_net.c</code> plays;</li>
+  <li><code>src/d_main.js</code> sets a co-op game up and runs its loop through <code>d_net.js</code>;</li>
+  <li><code>src/i_system.js</code> tells the server when a player quits;</li>
+  <li><code>src/m_cheat.js</code> ignores the level-change cheat in a co-op game;</li>
+  <li><code>cfg/</code> is new: the lobby's script and style.</li>
+</ul>
+<p>The source of everything this page runs is the files this server serves, unminified. The upstream commit it starts
+from, the changes, and this server's own code are in
+<a href="https://github.com/Crit-Fumble/cfg-server-threedoom">cfg-server-threedoom</a>, under the same license.</p>
+
+<h2>The game data</h2>
+<p>The game data is <a href="https://freedoom.github.io/">Freedoom</a> 0.13.0: Phase 1, by the Freedoom project, under a
+<a href="./freedoom/COPYING.txt">BSD license</a>. Its contributors are listed in
+<a href="./freedoom/CREDITS.txt">CREDITS.txt</a> and <a href="./freedoom/CREDITS-MUSIC.txt">CREDITS-MUSIC.txt</a>.</p>
+
+<h2>3D rendering</h2>
+<p><a href="https://threejs.org/">three.js</a> 0.184.0, under the <a href="./vendor/three/LICENSE">MIT license</a>.</p>
+
+<h2>Trademarks</h2>
+<p>Doom is a trademark of id Software. Neither this server nor Crit-Fumble Gaming LLC is affiliated with or endorsed by
+id Software.</p>
+</body>
+</html>
