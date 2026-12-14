@@ -40,7 +40,7 @@ docker run --rm -p 8080:8080 cfg-server-threedoom:local
 
 Upstream is fetched at build time, never vendored. A change to one of its files is a patch in `patches/`, made against
 the pinned commit and applied in one `git apply`; a new file is in `client/src/`. Every file changed or added carries a
-notice at its top saying Crit-Fumble Gaming LLC changed it and when (GPL v2, section 2a), and `client/credits.html`
+notice at its top saying Crit Fumble Gaming, LLC changed it and when (GPL v2, section 2a), and `client/credits.html`
 lists it. To change a patch:
 
 ```bash

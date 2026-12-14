@@ -6,7 +6,7 @@ index 44c5e76..00ebf09 100644
  // Ported from: linuxdoom-1.10/d_main.c
  // DOOM main program (D_DoomMain) and game loop (D_DoomLoop).
 +//
-+// Changed by Crit-Fumble Gaming LLC on 2026-12-14: D_DoomMain sets a co-op game up through d_net.js, whose loop runs
++// Changed by Crit Fumble Gaming, LLC on 2026-12-14: D_DoomMain sets a co-op game up through d_net.js, whose loop runs
 +// in lockstep with the other players' machines, and a hidden tab runs its share of that game from i_net.js's packets.
  
  import { I_Init, I_GetTime, I_Error } from './i_system.js';

@@ -113,5 +113,5 @@ This repository is GPL-2.0-only ([LICENSE](LICENSE)). The image it builds contai
 contributors, porting id Software's linuxdoom-1.10), Freedoom (BSD, © the Freedoom project), three.js (MIT, © the
 three.js authors), `ws` (MIT), Node.js and Alpine Linux's base image with its `tini` package. None is vendored here.
 
-Doom is a trademark of id Software. Neither this project nor Crit-Fumble Gaming LLC is affiliated with or endorsed by
+Doom is a trademark of id Software. Neither this project nor Crit Fumble Gaming, LLC is affiliated with or endorsed by
 id Software.

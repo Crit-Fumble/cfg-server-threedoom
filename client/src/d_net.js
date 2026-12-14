@@ -1,6 +1,6 @@
 // Lockstep for co-op: the part linuxdoom-1.10's d_net.c plays, over the relay i_net.js talks to.
 //
-// Added by Crit-Fumble Gaming LLC on 2026-12-14 to three-doom, which is free software under the GNU GPL v2: see
+// Added by Crit Fumble Gaming, LLC on 2026-12-14 to three-doom, which is free software under the GNU GPL v2: see
 // /COPYING. Upstream ports no d_net.c; this file follows its rules in the browser loop d_main.js already has.
 //
 // Every machine runs the same game from the same commands. Each tic, every player's machine builds its own ticcmd

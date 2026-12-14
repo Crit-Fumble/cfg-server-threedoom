@@ -4,7 +4,7 @@ index 5384416..e658d71 100644
 +++ b/src/m_cheat.js
 @@ -1,4 +1,6 @@
  // Ported from: linuxdoom-1.10/m_cheat.c
-+// Changed by Crit-Fumble Gaming LLC on 2026-12-14: idclev is ignored in a netgame (d_net.js), where it would change
++// Changed by Crit Fumble Gaming, LLC on 2026-12-14: idclev is ignored in a netgame (d_net.js), where it would change
 +// the level on one machine only and leave the players' games out of step.
  // Cheat sequence checking. The original SCRAMBLE table-obfuscation is preserved
  // but the practical wrapper here registers explicit code -> action handlers so

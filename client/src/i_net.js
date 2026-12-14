@@ -1,6 +1,6 @@
 // Ported from: linuxdoom-1.10/i_net.c, i_net.h
 //
-// Changed by Crit-Fumble Gaming LLC on 2026-12-14: upstream three-doom's file was a single-player stub, as the
+// Changed by Crit Fumble Gaming, LLC on 2026-12-14: upstream three-doom's file was a single-player stub, as the
 // browser has no UDP. This one carries a co-op game over the WebSocket the page's lobby (cfg/lobby.js) opened to the
 // relay on the same host, which plays the part of vanilla's ipxsetup: it numbers the players and passes each one's
 // ticcmds to the others. With no relay start, it is the single-player stub it replaces. three-doom is free software

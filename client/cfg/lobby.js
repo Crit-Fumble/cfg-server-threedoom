@@ -1,7 +1,7 @@
 // The page's lobby: joins the room on this server's relay, lets the first player pick the map and skill and start,
 // then boots three-doom with the relay's settings and says who a co-op game is waiting for.
 //
-// Written by Crit-Fumble Gaming LLC on 2026-12-14 for three-doom, under its license, the GNU GPL v2: see /COPYING.
+// Written by Crit Fumble Gaming, LLC on 2026-12-14 for three-doom, under its license, the GNU GPL v2: see /COPYING.
 
 import { I_NetAttach } from '../src/i_net.js';
 import { set_myargv } from '../src/m_argv.js';

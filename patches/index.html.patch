@@ -5,7 +5,7 @@ index 251dcb1..98f6b7c 100644
 @@ -1,19 +1,24 @@
  <!DOCTYPE html>
 +<!--
-+  Changed by Crit-Fumble Gaming LLC on 2026-12-14: three.js comes from this server instead of a CDN, and the import map
++  Changed by Crit Fumble Gaming, LLC on 2026-12-14: three.js comes from this server instead of a CDN, and the import map
 +  drops its unused three/addons entry; the page opens with the co-op lobby (cfg/lobby.js), which starts the game; the
 +  title names the project. three-doom is free software under the GNU GPL v2: see /COPYING and /credits.html.
 +-->

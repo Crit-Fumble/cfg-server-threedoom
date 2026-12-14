@@ -5,7 +5,7 @@ index 8997370..b37dce3 100644
 @@ -1,10 +1,13 @@
  // Ported from: linuxdoom-1.10/i_system.c, i_system.h
  // System-specific interface for the browser.
-+// Changed by Crit-Fumble Gaming LLC on 2026-12-14: D_QuitNetGame is d_net.js's, which tells the relay this machine
++// Changed by Crit Fumble Gaming, LLC on 2026-12-14: D_QuitNetGame is d_net.js's, which tells the relay this machine
 +// has left the game.
  
  import { TICRATE } from './doomdef.js';
