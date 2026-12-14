@@ -1,0 +1,18 @@
+{
+  "name": "cfg-server-threedoom",
+  "version": "0.0.0",
+  "private": true,
+  "description": "three-doom and its co-op relay in one container",
+  "license": "GPL-2.0-only",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server/main.js",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "ws": "8.23.2"
+  }
+}
