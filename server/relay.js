@@ -46,8 +46,11 @@ export const MAX_BUFFERED_BYTES = 256 * 1024;
 export const GRACE_MS = 120_000;
 /** Connections that may wait on a running game, for players coming back to their seats. */
 export const MAX_WATCHERS = 8;
-/** The game tics of commands kept for players who rejoin: two hours. Past it, a player who drops has left. */
-export const HISTORY_MAX_TICS = 35 * 60 * 60 * 2;
+/** Game tics in an hour of play: the game runs 35 a second. */
+export const TICS_PER_HOUR = 35 * 60 * 60;
+/** The game tics of commands kept for players who rejoin, unless the server is told otherwise: two hours. Past it, a
+ * player who drops has left. */
+export const HISTORY_MAX_TICS = TICS_PER_HOUR * 2;
 
 const HISTORY_CHUNK_TICS = 8192;
 

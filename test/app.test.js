@@ -179,9 +179,11 @@ test('a message past 1 KB closes the socket', async () => {
 });
 
 test('settings from the environment are checked', () => {
-  assert.deepEqual(readConfig({}), { seats: 4, settings: { skill: 3, map: 'E1M1' }, frameAncestors: "'self'" });
+  assert.deepEqual(readConfig({}), { seats: 4, settings: { skill: 3, map: 'E1M1' }, rejoinHours: 2, frameAncestors: "'self'" });
+  assert.equal(readConfig({ THREEDOOM_REJOIN_HOURS: '8' }).rejoinHours, 8);
   assert.equal(readConfig({ THREEDOOM_SEATS: '1', THREEDOOM_MAP: 'E4M9', THREEDOOM_SKILL: '5' }).seats, 1);
-  for (const env of [{ THREEDOOM_SEATS: '5' }, { THREEDOOM_SEATS: '0' }, { THREEDOOM_MAP: 'e1m1' }, { THREEDOOM_SKILL: '3.0' }]) {
+  for (const env of [{ THREEDOOM_SEATS: '5' }, { THREEDOOM_SEATS: '0' }, { THREEDOOM_MAP: 'e1m1' }, { THREEDOOM_SKILL: '3.0' }, { THREEDOOM_REJOIN_HOURS: '0' },
+    { THREEDOOM_REJOIN_HOURS: '9' }, { THREEDOOM_REJOIN_HOURS: '1.5' }]) {
     assert.throws(() => readConfig(env), JSON.stringify(env));
   }
   for (const bad of ['*', 'http://a.example', "'none'", 'https://a.example/path', "https://a.example; script-src 'unsafe-inline'"]) {

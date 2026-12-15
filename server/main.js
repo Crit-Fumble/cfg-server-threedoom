@@ -26,7 +26,8 @@ const site = await loadSite(PUBLIC_DIR);
 const app = createApp({ config, site, log });
 
 app.server.listen(PORT, () => {
-  log(`listening on ${PORT}: ${config.seats} seat(s), ${config.settings.map}, skill ${config.settings.skill}, ${site.files.size - 1} files`);
+  const { seats, settings, rejoinHours } = config;
+  log(`listening on ${PORT}: ${seats} seat(s), ${settings.map}, skill ${settings.skill}, rejoin for ${rejoinHours} h, ${site.files.size - 1} files`);
 });
 
 let stopping = false;

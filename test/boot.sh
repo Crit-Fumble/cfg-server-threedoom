@@ -30,7 +30,7 @@ if [ -z "${IMAGE_PREBUILT:-}" ] && [ "$IMAGE" = "cfg-server-threedoom:test" ]; t
 fi
 
 echo "== malformed settings are refused"
-for setting in THREEDOOM_SEATS=5 THREEDOOM_SEATS=0 THREEDOOM_SKILL=6 THREEDOOM_MAP=MAP01 "THREEDOOM_FRAME_ANCESTORS=*" \
+for setting in THREEDOOM_SEATS=5 THREEDOOM_SEATS=0 THREEDOOM_SKILL=6 THREEDOOM_MAP=MAP01 THREEDOOM_REJOIN_HOURS=9 "THREEDOOM_FRAME_ANCESTORS=*" \
   "THREEDOOM_FRAME_ANCESTORS=https://a.example; script-src *"; do
   rc=0
   log="$(docker run --rm -e "$setting" "$IMAGE" 2>&1)" || rc=$?

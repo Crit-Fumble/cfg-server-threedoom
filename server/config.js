@@ -2,6 +2,8 @@
 
 import { MAPS, MAX_PLAYERS, SKILLS } from './protocol.js';
 
+const REJOIN_HOURS = [1, 2, 3, 4, 5, 6, 7, 8];
+
 export class ConfigError extends Error {}
 
 const SOURCE = /^(?:'self'|https:\/\/(?:\*\.)?(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)*[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?::\d{1,5})?)$/;
@@ -31,6 +33,7 @@ export function readConfig(env) {
       skill: choice(env, 'THREEDOOM_SKILL', 3, SKILLS, 'a number from 1 to 5'),
       map: choice(env, 'THREEDOOM_MAP', 'E1M1', MAPS, 'a map from E1M1 to E4M9'),
     },
+    rejoinHours: choice(env, 'THREEDOOM_REJOIN_HOURS', 2, REJOIN_HOURS, 'a whole number of hours from 1 to 8'),
     frameAncestors: parseFrameAncestors(env.THREEDOOM_FRAME_ANCESTORS),
   };
 }

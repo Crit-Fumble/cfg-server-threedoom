@@ -29,7 +29,7 @@ player is a single-player game, with the game's own menu, saves and pause.
   dropped: their marine stays in the game, standing still, and nobody waits on it. Opening the page again in the same
   browser offers **Rejoin as Player N**: the page replays the game from its first tic, silently and without drawing it,
   until it has caught up, then hands the player back their seat. A game keeps what it needs for that for two hours of
-  play; past that, a player who drops has left. A browser that never held a seat is told the game is in progress and
+  play, or `THREEDOOM_REJOIN_HOURS`; past that, a player who drops has left. A browser that never held a seat is told the game is in progress and
   full.
 - **A player who quits from the game's menu leaves for good**: every other machine drops that player at the same moment
   and plays on. When every player has quit, or nobody has been connected for two minutes, the server is a lobby again.
@@ -44,6 +44,7 @@ player is a single-player game, with the game's own menu, saves and pause.
 | `THREEDOOM_SEATS` | `4` | players per game, 1 to 4 |
 | `THREEDOOM_MAP` | `E1M1` | the lobby's first map, `E1M1` to `E4M9`; player 1 may change it |
 | `THREEDOOM_SKILL` | `3` | the lobby's first skill, 1 to 5; player 1 may change it |
+| `THREEDOOM_REJOIN_HOURS` | `2` | hours of play a game keeps for players who rejoin, 1 to 8 |
 | `THREEDOOM_FRAME_ANCESTORS` | `'self'` | who may show the page in a frame: CSP `frame-ancestors` sources |
 
 `THREEDOOM_FRAME_ANCESTORS` takes up to 8 sources, space-separated, each `'self'` or a lowercase `https://` origin whose
@@ -80,7 +81,7 @@ What the relay allows, whoever reaches it:
 Each co-op player gets a seat token at the start: 16 random bytes, kept in the browser's storage. It claims back only
 that seat in that game, only while the seat is empty, and only once: each rejoin gives a new one. A wrong token is
 refused, and closes the connection that offered it. So that a player can rejoin, the relay keeps every player's input
-from the game's start, 8 bytes a player a tic: about 1 MB a player an hour, and never more than two hours of play.
+from the game's start, 8 bytes a player a tic: about 1 MB a player an hour, and never more than `THREEDOOM_REJOIN_HOURS` of play (two by default).
 
 A malformed message is dropped and closes the connection that sent it, and its player has left. The relay writes every
 text message it sends; from one player to another it passes only game frames. A connection that stops answering pings,

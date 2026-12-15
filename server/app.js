@@ -3,7 +3,7 @@
 import { createServer } from 'node:http';
 import { WebSocketServer } from 'ws';
 import { MAX_FRAME_BYTES } from './protocol.js';
-import { Room } from './relay.js';
+import { Room, TICS_PER_HOUR } from './relay.js';
 import { send, serveFile } from './static.js';
 
 /** How often a connection must answer a ping. Browsers answer pings themselves, a hidden tab's included. */
@@ -33,12 +33,13 @@ function refuseUpgrade(socket, status, text) {
 
 /**
  * @param {object} o
- * @param {{seats: number, settings: object, frameAncestors: string}} o.config
+ * @param {{seats: number, settings: object, rejoinHours: number, frameAncestors: string}} o.config
  * @param {{files: Map, scriptHashes: string[]}} o.site
  * @param {(line: string) => void} [o.log]
  */
 export function createApp({ config, site, log = () => {} }) {
-  const room = new Room({ seats: config.seats, settings: config.settings, log });
+  const historyMaxTics = config.rejoinHours * TICS_PER_HOUR;
+  const room = new Room({ seats: config.seats, settings: config.settings, log, historyMaxTics });
   const wss = new WebSocketServer({ noServer: true, maxPayload: MAX_FRAME_BYTES, perMessageDeflate: false, clientTracking: true });
 
   const server = createServer((req, res) => {
