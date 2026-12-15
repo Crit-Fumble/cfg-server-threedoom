@@ -1,6 +1,6 @@
 // Checks a running server from inside its network namespace (test/boot.sh runs it with the image's own node):
 // what the page loads comes from the server with the bytes the Dockerfile's pins give, nothing else is served, and
-// two players can meet, start and pass a tic through the relay.
+// two players can meet, start and pass a tic through the relay, and one who drops can take their seat back.
 //
 //   node probe.mjs http://127.0.0.1:8080
 
@@ -74,7 +74,21 @@ check(b.inbox.find((m) => m.t === 'start').player === 1, 'the second player is p
 b.send(new Uint8Array([1, 0, 0, 0, 0, 1, 25, 0, 0, 0, 0, 0, 0, 0]));
 await until(() => a.inbox.some(Array.isArray), 'the tic');
 check(a.inbox.find(Array.isArray)[1] === 1, 'player 2\'s tic reaches player 1, named');
+const token = b.inbox.find((m) => m.t === 'start').token;
 b.close();
-await until(() => a.inbox.some((m) => m.t === 'left'), 'the leave');
-check(JSON.stringify(a.inbox.find((m) => m.t === 'left')) === '{"t":"left","player":1,"tic":1}', 'player 1 is told player 2 left after tic 1');
-a.close();
+const c = await player();
+await until(() => c.inbox.some((m) => m.t === 'busy' && m.absent.includes(1)), 'player 2\'s seat waiting');
+a.send(new Uint8Array([1, 0, 0, 0, 0, 2, 9, 0, 0, 0, 0, 0, 0, 0, 9, 0, 0, 0, 0, 0, 0, 0]));
+await until(() => a.inbox.some((m) => Array.isArray(m) && m[0] === 2), 'still commands');
+check(JSON.stringify(a.inbox.find((m) => Array.isArray(m) && m[0] === 2)) === '[2,1,1,0,0,0,1,0]',
+  'player 2 dropped after tic 1, and stands still on player 1\'s machine');
+c.send(JSON.stringify({ t: 'rejoin', player: 1, token }));
+await until(() => c.inbox.some((m) => m.t === 'rejoined'), 'the rejoin');
+check(c.inbox.filter(Array.isArray).length === 3, 'player 2\'s new page gets the game so far');
+c.send(JSON.stringify({ t: 'ready' }));
+await until(() => c.inbox.some((m) => m.t === 'go'), 'the seat handed back');
+check(c.inbox.find((m) => m.t === 'go').tic === 2, 'player 2 takes their seat back from tic 2');
+c.send(JSON.stringify({ t: 'quit' }));
+await until(() => a.inbox.some((m) => Array.isArray(m) && m[0] === 3), 'the quit');
+check(JSON.stringify(a.inbox.find((m) => Array.isArray(m) && m[0] === 3)) === '[3,1,2,0,0,0]', 'player 1 is told player 2 quit after tic 1');
+a.send(JSON.stringify({ t: 'quit' }));

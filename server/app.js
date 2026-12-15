@@ -72,7 +72,9 @@ export function createApp({ config, site, log = () => {} }) {
     });
   });
 
+  // Each round of pings also ends a game nobody has come back to in time.
   const pinger = setInterval(() => {
+    room.sweep();
     for (const ws of wss.clients) {
       if (!ws.alive) {
         ws.terminate();
