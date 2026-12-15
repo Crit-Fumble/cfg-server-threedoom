@@ -23,8 +23,11 @@ date:</p>
 <ul>
   <li><code>index.html</code> loads three.js from this server and opens with the co-op lobby;</li>
   <li><code>src/i_net.js</code>, a single-player stub upstream, carries the game over this server's WebSocket;</li>
-  <li><code>src/d_net.js</code> is new: it runs a co-op game in lockstep, the part linuxdoom-1.10's <code>d_net.c</code> plays;</li>
-  <li><code>src/d_main.js</code> sets a co-op game up and runs its loop through <code>d_net.js</code>;</li>
+  <li><code>src/d_net.js</code> is new: it runs a co-op game in lockstep, the part linuxdoom-1.10's <code>d_net.c</code> plays,
+    and replays a game for a player who rejoins it;</li>
+  <li><code>src/d_main.js</code> sets a co-op game up and runs its loop through <code>d_net.js</code>, drawing nothing while a
+    rejoining browser catches up;</li>
+  <li><code>src/s_sound.js</code> plays no sound effects while a rejoining browser catches up;</li>
   <li><code>src/i_system.js</code> tells the server when a player quits;</li>
   <li><code>src/m_cheat.js</code> ignores the level-change cheat in a co-op game;</li>
   <li><code>cfg/</code> is new: the lobby's script and style.</li>

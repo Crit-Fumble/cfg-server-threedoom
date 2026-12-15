@@ -106,3 +106,24 @@
   text-align: center;
   pointer-events: none;
 }
+
+#cfg-net-status button {
+  margin-left: 0.5rem;
+  padding: 0.25rem 0.75rem;
+  border: 0;
+  border-radius: 4px;
+  background: #b22;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+#cfg-net-status button:focus-visible {
+  outline: 3px solid #fc6;
+  outline-offset: 2px;
+}
+
+#cfg-lobby progress {
+  width: min(20rem, 80vw);
+}

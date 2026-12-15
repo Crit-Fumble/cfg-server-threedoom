@@ -4,8 +4,8 @@
 #   - malformed settings end the container at once with exit 1;
 #   - the server becomes healthy and serves the page, three.js and the WAD with the bytes its pins give, and
 #     nothing it should not (test/probe.mjs);
-#   - two players meet in the lobby, start, and pass a tic through the relay;
-#   - the page's d_net.js and i_net.js keep lockstep's rules (test/d_net.image.mjs);
+#   - two players meet in the lobby, start, and pass a tic through the relay; one drops and takes their seat back;
+#   - the page's d_net.js and i_net.js keep lockstep's rules and replay a game they rejoin (test/d_net*.image.mjs);
 #   - `docker stop` closes it cleanly: exit 0.
 #
 # Docker is the only prerequisite: the probe runs in the image's own node, in the server's network namespace.
@@ -56,9 +56,9 @@ echo "   $(docker logs "$RUN" 2>&1 | head -1)"
 echo "== what it serves, and the relay"
 docker run --rm --network "container:$RUN" -v "$PWD/test:/t:ro" --entrypoint node "$IMAGE" /t/probe.mjs http://127.0.0.1:8080
 
-echo "== the page's lockstep modules, as served (test/d_net.image.mjs)"
+echo "== the page's lockstep modules, as served (test/d_net.image.mjs, test/d_net.rejoin.image.mjs)"
 docker run --rm --read-only --user 9000:9000 -v "$PWD/test:/t:ro" --entrypoint node "$IMAGE" \
-  --test --test-reporter=dot /t/d_net.image.mjs
+  --test --test-reporter=dot /t/d_net.image.mjs /t/d_net.rejoin.image.mjs
 echo "   ok"
 
 echo "== docker stop closes it cleanly"

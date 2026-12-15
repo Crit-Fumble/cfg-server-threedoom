@@ -1,0 +1,31 @@
+diff --git a/src/s_sound.js b/src/s_sound.js
+index ec1abb9..1b89f44 100644
+--- a/src/s_sound.js
++++ b/src/s_sound.js
+@@ -1,6 +1,9 @@
+ // Ported from: linuxdoom-1.10/s_sound.c, s_sound.h
+ // Sound system: channel allocation, S_StartSound, distance attenuation.
+ // Backed by Web Audio in i_sound.js.
++//
++// Changed by Crit Fumble Gaming, LLC on 2026-12-14: S_SetSilenced starts no sound effects while d_net.js replays a
++// co-op game a rejoining browser missed.
+ 
+ import * as I from './i_sound.js';
+ import { S_sfx } from './sounds_data.js';
+@@ -169,10 +172,16 @@ export function S_StartSound(origin, sfxid) {
+   S_StartSoundAtVolume(origin, sfxid, snd_SfxVolume);
+ }
+ 
++let _silenced = false;
++export function S_SetSilenced(silenced) {
++  _silenced = silenced === true;
++}
++
+ // s_sound.c:254 — S_StartSoundAtVolume. `volume` is in snd_SfxVolume units
+ // (0..15). Positional sounds discard it and re-derive volume from distance
+ // (vanilla quirk); non-positional sounds play at `volume` directly.
+ export function S_StartSoundAtVolume(origin, sfxid, volume) {
++  if (_silenced === true) return;
+   if (origin === undefined) origin = null;
+   // s_sound.c:277 — bogus sfx # guard (vanilla I_Errors; we just bail).
+   if (sfxid <= 0 || sfxid >= S_sfx.length) return;
