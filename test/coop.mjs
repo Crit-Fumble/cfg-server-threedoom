@@ -2,7 +2,7 @@
 //   - N browsers meet in the lobby, player 1 starts, and every one of them reaches the level as its own player;
 //   - each moves and turns, then player 1 pauses: every machine stops at the same tic, and their games are compared
 //     field by field (every player's position, angle and health, the random number index, the level time);
-//   - the last player closes its page, and the others are told and play on;
+//   - the last player quits, and the others are told and play on;
 //   - alone on a one-seat server, Play starts a single-player game.
 // It saves screenshots to the output directory. Needs Playwright with its Chromium; nothing else.
 //
@@ -157,7 +157,9 @@ try {
 
   await pages[0].keyboard.press('Pause');
   await Promise.all(pages.map((page) => until(page, (s) => !s.paused, 'the unpause')));
+  // Quit from the game's menu ends in D_QuitNetGame: the relay tells the others this player has left for good.
   const leaving = pages.pop();
+  await leaving.evaluate(async () => (await import('/src/d_net.js')).D_QuitNetGame());
   await leaving.context().close();
   const after = await until(pages[0], (s) => s.ingame[PLAYERS - 1] === false, `player ${PLAYERS} leaving`);
   // The HUD shows "Player N left the game" for four seconds and then clears the message, so the picture is the proof.
