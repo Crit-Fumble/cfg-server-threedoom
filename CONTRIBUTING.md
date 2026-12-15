@@ -17,24 +17,31 @@ docker run --rm -p 8080:8080 cfg-server-threedoom:local
   WebSocket over real sockets (`test/app.test.js`).
 - `test/boot.sh`: builds the image and boots it as an unknown uid on a read-only root; checks that malformed settings
   are refused, that three.js and the WAD are served with the bytes their pins give and nothing else is, that two
-  players can meet, start and pass a tic, that the page's `d_net.js` and `i_net.js` keep lockstep's rules
-  (`test/d_net.image.mjs`, run in the image's node against the modules it serves), and that `docker stop` exits 0. CI
-  runs both before every publish.
-- `test/coop.mjs`: plays co-op in headless Chromium against a running server. Browsers meet in the lobby and start,
-  each reaches the level as its own player, they move, one tab is hidden and the game goes on, player 1 pauses and
-  every machine's game is compared field by field, and the last player leaves. It needs Playwright and its Chromium:
+  players can meet, start and pass a tic and that one who drops can take their seat back, that the page's `d_net.js`
+  and `i_net.js` keep lockstep's rules and replay a game they rejoin (`test/d_net.image.mjs` and
+  `test/d_net.rejoin.image.mjs`, run in the image's node against the modules it serves), and that `docker stop` exits
+  0. CI runs both before every publish.
+- `test/coop.mjs` and `test/rejoin.mjs`: play co-op in headless Chromium against a running server. In `coop.mjs`,
+  browsers meet in the lobby and start, each reaches the level as its own player, they move, one tab is hidden and the
+  game goes on, player 1 pauses and every machine's game is compared field by field, and the last player quits. In
+  `rejoin.mjs`, two players wander, and player 2's page closes at the first mark (seconds into the game) and reloads at
+  the second; each time player 1 plays on, player 2 rejoins and catches up (the time it takes is printed), and both
+  games are compared at a pause. They need Playwright and its Chromium:
 
   ```bash
   docker run -d --name threedoom-a -p 8080:8080 cfg-server-threedoom:local
   docker run -d --name threedoom-b -p 8081:8080 -e THREEDOOM_SEATS=1 cfg-server-threedoom:local
   PLAYWRIGHT_FROM=/a/dir/with/playwright node test/coop.mjs --url http://127.0.0.1:8080/ --players 2 \
     --solo-url http://127.0.0.1:8081/ --out shots
+  docker restart threedoom-a
+  PLAYWRIGHT_FROM=/a/dir/with/playwright node test/rejoin.mjs --url http://127.0.0.1:8080/ --marks 20,40 --out shots
   docker rm -f threedoom-a threedoom-b
   ```
 
-  Run it after any change to `client/` or `patches/`; give it `--players 4` too. On a machine without a GPU each
-  headless Chromium draws in software, and four of them can hold the game below full speed: lockstep runs at the pace
-  of the slowest.
+  Run them after any change to `client/` or `patches/`; give `coop.mjs` `--players 4` too. On a machine without a GPU
+  each headless Chromium draws in software, and four of them can hold the game below full speed: lockstep runs at the
+  pace of the slowest. Restart the server between runs: a game whose pages all closed waits two minutes for a player
+  to come back before the lobby opens again.
 
 ## Changing three-doom
 

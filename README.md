@@ -25,9 +25,14 @@ player is a single-player game, with the game's own menu, saves and pause.
   once every player's input for it has arrived. The game therefore moves at the pace of the slowest player's computer
   and connection: fine for a few friends, poor for strangers on slow links. The page says so, and says who it is
   waiting for when it waits.
-- **Nobody joins a game once it has started.** A player who closes the page, loses the connection or quits from the
-  menu leaves for good: every other machine drops that player at the same moment and plays on. When the last player has
-  left, the server is a lobby again.
+- **A player who drops can rejoin; nobody new joins.** A player whose page closes, reloads or loses its connection has
+  dropped: their marine stays in the game, standing still, and nobody waits on it. Opening the page again in the same
+  browser offers **Rejoin as Player N**: the page replays the game from its first tic, silently and without drawing it,
+  until it has caught up, then hands the player back their seat. A game keeps what it needs for that for two hours of
+  play; past that, a player who drops has left. A browser that never held a seat is told the game is in progress and
+  full.
+- **A player who quits from the game's menu leaves for good**: every other machine drops that player at the same moment
+  and plays on. When every player has quit, or nobody has been connected for two minutes, the server is a lobby again.
 - A hidden tab keeps its player in the game: the packets it receives run its share of the game.
 - Controls are three-doom's: WASD or the arrow keys to move, Ctrl or the mouse to fire, Space to use, the number keys for
   weapons, Esc for the menu. Click the game to capture the mouse.
@@ -50,7 +55,8 @@ Port 8080 serves the page at `/`, the relay's WebSocket at `/ws` and the room's 
 (`{"status":"ok","state":"lobby","players":0,"seats":4}`), which the health check reads.
 
 The server writes nothing: the root filesystem can be mounted read-only, with no writable mount at all. It logs what the
-room does (a game started, a player left) and never an address. On SIGTERM it closes every connection and exits 0.
+room does (a game started, a player dropped or rejoined) and never an address or a seat token. On SIGTERM it closes
+every connection and exits 0.
 
 ## Before putting it on the internet
 
@@ -61,18 +67,24 @@ whose origin names that host.
 
 What the relay allows, whoever reaches it:
 
-- up to `THREEDOOM_SEATS` connections, never more than four; one more is refused, and so is any connection while a game
-  is running;
+- up to `THREEDOOM_SEATS` connections in the lobby, never more than four; one more is refused. While a game runs, up to
+  eight more may wait on it to claim a seat back; a page with no seat to claim closes its own;
 - WebSocket messages of at most 1 KB, from the page's own origin, at most 70 game frames and 5 control frames a second
   per connection, with a short burst allowance;
 - game frames only in the shape the game sends (a player's input for a run of 1 to 12 tics, following the last run that
   player sent, and never further ahead of the slowest player than a game can be), passed only to the other players of
   the same game, with the sender's player number set by the relay;
-- two control messages, from player 1 and only in the lobby: pick the map and skill, and start.
+- in the lobby, two control messages from player 1: pick the map and skill, and start. During a game: a claim to a
+  seat, from a connection not playing; a rejoining player's word that it has caught up; and a quit.
 
-A malformed message is dropped and closes the connection that sent it. The relay writes every text message it sends;
-from one player to another it passes only game frames. A connection that stops answering pings, or cannot keep up with the game, is closed, and the others are
-told that player left.
+Each co-op player gets a seat token at the start: 16 random bytes, kept in the browser's storage. It claims back only
+that seat in that game, only while the seat is empty, and only once: each rejoin gives a new one. A wrong token is
+refused, and closes the connection that offered it. So that a player can rejoin, the relay keeps every player's input
+from the game's start, 8 bytes a player a tic: about 1 MB a player an hour, and never more than two hours of play.
+
+A malformed message is dropped and closes the connection that sent it, and its player has left. The relay writes every
+text message it sends; from one player to another it passes only game frames. A connection that stops answering pings,
+or cannot keep up with the game, is closed, and its seat waits for its player.
 
 ## What it carries
 
@@ -93,9 +105,11 @@ The changes to three-doom, each marked with the date at the top of the file it c
 - `src/i_net.js`, a single-player stub upstream, carries the game over the relay's WebSocket;
 - `src/d_net.js`, new, runs a co-op game in lockstep: the part linuxdoom-1.10's `d_net.c` plays, which upstream does
   not port. Each player's input carries a consistency check, as vanilla's does, and the page says so if the machines
-  ever fall out of step;
-- `src/d_main.js` sets a co-op game up and runs its loop through `d_net.js`; `src/i_system.js` tells the relay when a
-  player quits; `src/m_cheat.js` ignores the level-change cheat in co-op, where it would change one machine's level only;
+  ever fall out of step. A browser that rejoins replays every player's input from the start, as a demo plays: the
+  game it reaches is exactly everyone else's, which a savegame would not give;
+- `src/d_main.js` sets a co-op game up and runs its loop through `d_net.js`, drawing nothing while a rejoining browser
+  catches up; `src/s_sound.js` plays no sound effects then; `src/i_system.js` tells the relay when a player quits;
+  `src/m_cheat.js` ignores the level-change cheat in co-op, where it would change one machine's level only;
 - `index.html` loads three.js from the server and opens with the lobby.
 
 ## Test
@@ -105,7 +119,8 @@ npm ci && npm test   # the relay and the HTTP server, with Node 22 or newer
 test/boot.sh         # builds the image and checks it as it runs; Docker is the only prerequisite
 ```
 
-`test/coop.mjs` plays co-op in headless Chromium against a running server; `CONTRIBUTING.md` says how.
+`test/coop.mjs` and `test/rejoin.mjs` play co-op in headless Chromium against a running server; `CONTRIBUTING.md` says
+how.
 
 ## License
 
