@@ -71,6 +71,17 @@ function runAll(limit = 1000) {
   }
 }
 
+test('a start that names no seat of its game does not start it', () => {
+  const start = { t: 'start', v: 2, game: 'g', players: 2, skill: 3, episode: 1, map: 1, token: 't' };
+  for (const bad of [{ player: '__proto__' }, { player: 2 }, { player: -1 }, { player: '0' }, {}, { player: 0, players: 5 }, { player: 0, players: -1 }]) {
+    inet.I_NetAttach(socket, { ...start, ...bad });
+    assert.throws(() => inet.I_InitNetwork(), /cannot use/, JSON.stringify(bad));
+  }
+  inet.I_NetAttach(socket, { ...start, player: 1 });
+  inet.I_InitNetwork();
+  assert.equal(inet.doomcom.consoleplayer, 1);
+});
+
 test('a two-player start, the lead, the wire widths and lockstep', () => {
   inet.I_NetAttach(socket, { t: 'start', v: 2, game: 'g', player: 0, players: 2, skill: 3, episode: 1, map: 1, token: 't' });
   net.D_CheckNetGame();

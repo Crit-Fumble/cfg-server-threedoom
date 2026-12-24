@@ -73,7 +73,7 @@ test('the page carries a CSP that allows its import map, its socket and the conf
   assert.equal(await res.text(), INDEX);
   const csp = res.headers.get('content-security-policy');
   const hash = (await import('node:crypto')).createHash('sha256').update(IMPORT_MAP).digest('base64');
-  assert.match(csp, new RegExp(`script-src 'self' 'sha256-${hash.replace(/[+/]/g, '\\$&')}'`));
+  assert.ok(csp.includes(`script-src 'self' 'sha256-${hash}'`), csp);
   assert.match(csp, new RegExp(`connect-src 'self' ws://${base} wss://${base}`));
   assert.match(csp, /frame-ancestors 'self' https:\/\/\*\.example\.com/);
   assert.match(csp, /default-src 'self'/);

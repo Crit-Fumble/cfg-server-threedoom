@@ -21,6 +21,8 @@ export const MAXNETNODES = 8;
 const FRAME = { tics: 1, neutral: 2, left: 3, history: 4 };
 const TICCMD_BYTES = 8;
 const BACKUPTICS = 12;
+/** The player numbers of a full game: vanilla's MAXPLAYERS of them. */
+const SEATS = [0, 1, 2, 3];
 /** Bytes received that the game has not taken yet. More than this is not a game in step, so the connection is dropped. */
 const MAX_INCOMING_BYTES = 32 * 1024 * 1024;
 
@@ -88,7 +90,15 @@ function parseFrame(buffer) {
   return null;
 }
 
+/** The seat the relay's start names, which indexes the engine's player arrays: one this game does not have stops the start. */
+function seatOf({ player, players }) {
+  const seat = SEATS.includes(players - 1) && Number.isInteger(players) ? SEATS.slice(0, players).indexOf(player) : -1;
+  if (seat === -1) throw new Error('The server sent a start this game cannot use.');
+  return seat;
+}
+
 export function I_InitNetwork() {
+  const consoleplayer = start === null ? 0 : seatOf(start);
   const players = start === null ? 1 : start.players;
   doomcom = {
     id: DOOMCOM_ID,
@@ -104,7 +114,7 @@ export function I_InitNetwork() {
     episode: start === null ? 1 : start.episode,
     map: start === null ? 1 : start.map,
     skill: start === null ? 2 : start.skill - 1,
-    consoleplayer: start === null ? 0 : start.player,
+    consoleplayer,
     numplayers: players,
     angleoffset: 0,
     gametype: 0,
